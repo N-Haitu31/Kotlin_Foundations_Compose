@@ -14,4 +14,12 @@ fun main() {
     println(extractToolParameter("timeout", null, defaultValue = "30s"))
     println(extractToolParameter("   ", "valeur"))
     println(extractToolParameter(null, "valeur"))
+
+    println("--- Tests Tâche 3 : Smart Casts ---")
+    println(routeMcpResponse(null))
+    println(routeMcpResponse("  Fichier main.py lu avec succès  "))
+    println(routeMcpResponse(0))
+    println(routeMcpResponse(127))
+    println(routeMcpResponse(true))
+    println(routeMcpResponse(3.14159))
 }

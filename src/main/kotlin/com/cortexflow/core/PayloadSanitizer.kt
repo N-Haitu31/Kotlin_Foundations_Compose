@@ -13,3 +13,13 @@ fun extractToolParameter(paramName: String?, rawValue: String?, defaultValue: St
     val resolvedValue = rawValue?.trim()?.takeIf { it.isNotEmpty() } ?: defaultValue
     return "$cleanName=$resolvedValue"
 }
+
+fun routeMcpResponse(response: Any?): String {
+    return when (response) {
+        null -> "MCP_NULL: Aucune donnée reçue du serveur"
+        is String -> "MCP_TEXT(${response.length} chars): ${response.trim()}"
+        is Int -> if (response == 0) "MCP_EXIT_CODE: SUCCESS (0)" else "MCP_EXIT_CODE: FAILURE ($response)"
+        is Boolean -> "MCP_FLAG: ${if (response) "ENABLED" else "DISABLED"}"
+        else -> "MCP_UNKNOWN_TYPE: ${response::class.simpleName}"
+    }
+}
