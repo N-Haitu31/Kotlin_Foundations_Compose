@@ -22,4 +22,37 @@ fun main() {
     println(routeMcpResponse(127))
     println(routeMcpResponse(true))
     println(routeMcpResponse(3.14159))
+
+    println("--- Tests Jour 2 - Tâche 1 : Data Classes ---")
+    val initialCtx = SessionContext(sessionId = "sess-100", agentName = "CoderBot")
+    val sameInitialCtx = SessionContext(sessionId = "sess-100", agentName = "CoderBot")
+
+    println("Égalité structurelle (==) : ${initialCtx == sameInitialCtx}")
+
+    val step1Ctx = addTokens(initialCtx, 250)
+    val step2Ctx = attachTool(step1Ctx, "read_file", """{"path": "build.gradle.kts"}""")
+    val step3Ctx = addTokens(step2Ctx, 150)
+
+// Déstructuration de la data class en 4 variables distinctes :
+    val (id, agent, totalTokens, tool) = step3Ctx
+    println("Original intact : $initialCtx")
+    println("État final : $step3Ctx")
+    println("Déstructuré -> Session: $id | Agent: $agent | Tokens: $totalTokens | Outil: ${tool?.toolName}")
+
+    println("--- Tests Jour 2 - Tâche 2 : Sealed Interface ---")
+    val lifecycle: List<AgentState> = listOf(
+        AgentState.Idle,
+        AgentState.Thinking(thought = "Analyse de l'intention utilisateur", iteration = 1),
+        AgentState.AwaitingToolApproval(
+            tool = ToolCallSpec("execute_bash", """{"cmd": "rm -rf /tmp/cache"}"""),
+            riskLevel = "HIGH"
+        ),
+        AgentState.StreamingResponse(partialText = "Le cache temporaire a été nettoyé", tokensGenerated = 18),
+        AgentState.Terminated(finalAnswer = "Opération terminée avec succès."),
+        AgentState.Terminated(finalAnswer = null, errorReason = "Timeout du serveur MCP après 30s")
+    )
+
+    for (state in lifecycle) {
+        println(formatStateBanner(state))
+    }
 }
