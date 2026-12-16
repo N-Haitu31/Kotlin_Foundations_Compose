@@ -1,4 +1,5 @@
 package com.cortexflow.core
+import kotlinx.coroutines.runBlocking
 
 fun main() {
     println("🚀 CortexFlow Core Engine - Initialisation...")
@@ -55,4 +56,17 @@ fun main() {
     for (state in lifecycle) {
         println(formatStateBanner(state))
     }
+    println("--- Tests Jour 2 - Tâche 3 : Scope Functions ---")
+    val env1 = prepareMcpEnvelope(
+        toolName = "Search_Web",
+        rawApiKey = "  sk-live-998877  ",
+        rawPayload = """  {"query": "Kotlin 2.0"}  """
+    )
+    val env2 = prepareMcpEnvelope(
+        toolName = "Ping",
+        rawApiKey = "   ",
+        rawPayload = null
+    )
+    println("Résultat 1 : ${env1.authHeader}")
+    println("Résultat 2 : ${env2.authHeader}")
 }

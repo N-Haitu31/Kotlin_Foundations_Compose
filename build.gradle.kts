@@ -11,8 +11,7 @@ repositories {
 }
 
 dependencies {
-    // Nous décommenterons cette ligne au Jour 3 pour les Coroutines :
-    // implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
     testImplementation(kotlin("test"))
 }
 
