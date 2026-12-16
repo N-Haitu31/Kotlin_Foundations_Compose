@@ -1,10 +1,16 @@
 package com.cortexflow.core
+
 import kotlinx.coroutines.runBlocking
+import kotlin.system.measureTimeMillis
 
 fun main() {
     println("🚀 CortexFlow Core Engine - Initialisation...")
     println(buildSystemHeader(agentName = "CoderBot"))
-    println(buildSystemHeader("CreativeWriter", model = "gpt-4o", mode = "CREATIVE", maxTokens = 16384))
+    println(
+        buildSystemHeader(
+            "CreativeWriter", model = "gpt-4o", mode = "CREATIVE", maxTokens = 16384
+        )
+    )
     println(buildSystemHeader("FallbackBot", mode = "UNKNOWN_MODE"))
     println("--- Tests Tâche 2 : Null Safety ---")
     println(sanitizeUserPrompt("   Explique-moi les Coroutines   "))
@@ -48,7 +54,9 @@ fun main() {
             tool = ToolCallSpec("execute_bash", """{"cmd": "rm -rf /tmp/cache"}"""),
             riskLevel = "HIGH"
         ),
-        AgentState.StreamingResponse(partialText = "Le cache temporaire a été nettoyé", tokensGenerated = 18),
+        AgentState.StreamingResponse(
+            partialText = "Le cache temporaire a été nettoyé", tokensGenerated = 18
+        ),
         AgentState.Terminated(finalAnswer = "Opération terminée avec succès."),
         AgentState.Terminated(finalAnswer = null, errorReason = "Timeout du serveur MCP après 30s")
     )
@@ -63,10 +71,45 @@ fun main() {
         rawPayload = """  {"query": "Kotlin 2.0"}  """
     )
     val env2 = prepareMcpEnvelope(
-        toolName = "Ping",
-        rawApiKey = "   ",
-        rawPayload = null
+        toolName = "Ping", rawApiKey = "   ", rawPayload = null
     )
     println("Résultat 1 : ${env1.authHeader}")
     println("Résultat 2 : ${env2.authHeader}")
+
+    println("--- Tests Jour 3 - Tâche 1 : Suspend & Dispatchers.IO ---")
+    runBlocking {
+        val result = executeMcpTool("read_local_file", 150L)
+        println("Résultat : $result")
+
+        println("--- Tests Jour 3 - Tâche 2 : Séquentiel vs Parallèle ---")
+        val batchTools = listOf(
+            "web_search" to 200L, "vector_db_lookup" to 200L, "github_fetch_pr" to 200L
+        )
+
+        var seqOutput: List<ToolExecutionResult>
+        val seqTime = measureTimeMillis {
+            seqOutput = runToolsSequentially(batchTools)
+        }
+
+        var parOutput: List<ToolExecutionResult>
+        val parTime = measureTimeMillis {
+            parOutput = runToolsInParallel(batchTools)
+        }
+
+        println("Outils exécutés (Parallèle) : ${parOutput.map { it.toolName }}")
+        println("Séquentiel >= 600ms : ${seqTime >= 600}")
+        println("Parallèle < 400ms (Gain x3 validé) : ${parTime < 400}")
+        println("Résultats identiques : ${seqOutput == parOutput}")
+
+        println("--- Tests Jour 3 - Tâche 3 : Circuit Breaker & Timeout ---")
+        val fastCallState = executeToolWithCircuitBreaker(
+            toolName = "fast_cache_lookup", simulatedLatencyMs = 100L, timeoutBudgetMs = 300L
+        )
+        val hangingCallState = executeToolWithCircuitBreaker(
+            toolName = "frozen_sql_query", simulatedLatencyMs = 2000L, timeoutBudgetMs = 300L
+        )
+
+        println(formatStateBanner(fastCallState))
+        println(formatStateBanner(hangingCallState))
+    }
 }
